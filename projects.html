@@ -212,26 +212,61 @@
                     <div>
                         <span class="badge-cloud mb-1"><i class="bi bi-cloud-arrow-up-fill"></i> SECTION 02 &middot; CLOUD & DATA INFRA</span>
                         <h2 class="fw-bold mb-0">Functional Tooling & Microfeatures</h2>
-                        <div class="text-muted small">Two working data-engineering features a day for 80 days &middot; one Databricks, one Google Cloud</div>
+                        <div class="text-muted small">149 working data-engineering features in 75 days &middot; one Databricks, one Google Cloud each day &middot; Oct 5 &ndash; Dec 18, 2026</div>
                     </div>
                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 fw-bold d-none d-md-inline-block" id="mfBadge">
-                        Updates daily
+                        <i class="bi bi-check2-circle"></i> Completed
                     </span>
                 </div>
 
                 <div class="card-modern p-4 p-md-5 mb-4">
-                    <p class="text-secondary line-height-lg mb-4">
-                        Every day for 80 days I ship two small, working cloud data features: one on <strong>Databricks</strong>
-                        and one on <strong>Google Cloud</strong>. Each is built on a platform feature released in the last six months,
-                        picked that morning from the official release notes. Every one has a test that runs without cloud access,
-                        lands through a checked pull request, and shows up here automatically.
+                    <p class="text-secondary line-height-lg mb-3">
+                        From October 5 to December 18, 2026 I shipped two small, working cloud data features a day: one on
+                        <strong>Databricks</strong> and one on <strong>Google Cloud</strong>, on a grocery-retail data theme. Each is
+                        built on a platform feature released in the previous six months, picked that morning from the official release
+                        notes. Every one has a test that runs without cloud access and landed through a secret-scanned, tested pull request.
                     </p>
+                    <p class="text-secondary line-height-lg mb-4">
+                        <strong>Wrap-up:</strong> the program set out for 80 days and concluded after 75 build days, with every day that was
+                        started finished and merged. Google Cloud features ran end to end in GitHub Actions with keyless Workload Identity
+                        Federation (73 of 75). On Databricks, days 1&ndash;19 all ran in the cloud; from late October the Free Edition workspace
+                        stopped running compute, so later days shipped as complete, locally tested features (23 of 74 ran in the cloud).
+                        Everything stayed inside free-trial credits and Free Edition.
+                        <a href="https://github.com/shivacheruvu/cloud-microfeatures#wrap-up" target="_blank" rel="noopener">Read the full wrap-up</a>.
+                    </p>
+
+                    <div class="row g-3 mb-4" id="mfStats">
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 rounded-3 text-center h-100" style="background: var(--bg-surface); border: 1px solid var(--border-color);">
+                                <div class="h3 fw-bold mb-0">149</div>
+                                <div class="small text-muted">features shipped</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 rounded-3 text-center h-100" style="background: var(--bg-surface); border: 1px solid var(--border-color);">
+                                <div class="h3 fw-bold mb-0">96</div>
+                                <div class="small text-muted">ran end to end in the cloud</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 rounded-3 text-center h-100" style="background: var(--bg-surface); border: 1px solid var(--border-color);">
+                                <div class="h3 fw-bold mb-0">75</div>
+                                <div class="small text-muted">build days</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 rounded-3 text-center h-100" style="background: var(--bg-surface); border: 1px solid var(--border-color);">
+                                <div class="h3 fw-bold mb-0">1,062</div>
+                                <div class="small text-muted">tests, no cloud credentials</div>
+                            </div>
+                        </div>
+                    </div>
 
                     <div class="row g-4" id="mfTracks">
                         <div class="col-lg-6">
                             <div class="d-flex justify-content-between align-items-end mb-1">
                                 <h3 class="h5 fw-bold mb-0" style="color:inherit"><span style="color:#ff3621">&#9632;</span> Databricks</h3>
-                                <span class="small text-muted" id="mf-databricks-count">0 / 80</span>
+                                <span class="small text-muted" id="mf-databricks-count">74 shipped</span>
                             </div>
                             <div class="small text-muted mb-2">Days 1&ndash;14 on the free trial, then Free Edition</div>
                             <div class="rounded-pill overflow-hidden mb-3" style="height: 8px; background: var(--bg-surface); border: 1px solid var(--border-color);" aria-hidden="true">
@@ -244,7 +279,7 @@
                         <div class="col-lg-6">
                             <div class="d-flex justify-content-between align-items-end mb-1">
                                 <h3 class="h5 fw-bold mb-0" style="color:inherit"><span style="color:#4285f4">&#9632;</span> Google Cloud</h3>
-                                <span class="small text-muted" id="mf-gcp-count">0 / 80</span>
+                                <span class="small text-muted" id="mf-gcp-count">75 shipped</span>
                             </div>
                             <div class="small text-muted mb-2">Inside Google Cloud free-trial credits</div>
                             <div class="rounded-pill overflow-hidden mb-3" style="height: 8px; background: var(--bg-surface); border: 1px solid var(--border-color);" aria-hidden="true">
@@ -258,14 +293,13 @@
 
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 mt-4 border-top border-secondary border-opacity-10">
                         <div class="d-flex flex-wrap gap-1">
-                            <span class="badge-claude"><i class="bi bi-terminal-fill"></i> Built daily with Claude Code</span>
                             <span class="badge-cloud">Databricks</span>
                             <span class="badge-cloud">Google Cloud</span>
                             <span class="badge-tech">PySpark &amp; SQL</span>
                             <span class="badge-ai">Workload Identity</span>
                         </div>
                         <div class="d-flex gap-2">
-                            <a href="https://github.com/shivacheruvu/cloud-microfeatures/blob/main/ROADMAP.md" target="_blank" rel="noopener" class="btn btn-sm btn-secondary-modern">Roadmap</a>
+                            <a href="https://github.com/shivacheruvu/cloud-microfeatures#wrap-up" target="_blank" rel="noopener" class="btn btn-sm btn-secondary-modern">Wrap-up</a>
                             <a href="https://github.com/shivacheruvu/cloud-microfeatures" target="_blank" rel="noopener" class="btn btn-sm btn-gemini"><i class="bi bi-github"></i> View the code</a>
                         </div>
                     </div>

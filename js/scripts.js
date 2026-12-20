@@ -242,7 +242,7 @@ function initMockRunner() {
 }
 
 /* -------------------------------------------------------------
- * Microfeatures: rendered live from the cloud-microfeatures repo
+ * Microfeatures: rendered from the cloud-microfeatures repo (program concluded 2026-12-18)
  * ------------------------------------------------------------- */
 (function () {
   const tracks = ['databricks', 'gcp'];
@@ -280,7 +280,8 @@ function initMockRunner() {
       const start = new Date(program.start_date + 'T12:00:00').toLocaleDateString([], { month: 'long', day: 'numeric' });
       tracks.forEach((t) => {
         const mine = features.filter((f) => f.platform === t).sort((a, b) => b.day - a.day);
-        el(t, 'count').textContent = `${mine.length} / ${total}`;
+        const ran = mine.filter((f) => f.status === 'ran').length;
+        el(t, 'count').textContent = `${mine.length} shipped \u00b7 ${ran} ran in the cloud`;
         el(t, 'bar').style.width = `${(mine.length / total) * 100}%`;
         el(t, 'list').innerHTML = mine.length ? mine.map(card).join('') : box(`Day 1 ships ${esc(start)}.`);
       });
