@@ -17,8 +17,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
     
     <!-- Core Bootstrap & Custom Design System -->
-    <link href="css/styles.css?v=seahawks" rel="stylesheet" />
-    <link href="css/custom.css?v=seahawks" rel="stylesheet" />
+    <link href="css/styles.css?v=certs" rel="stylesheet" />
+    <link href="css/custom.css?v=certs" rel="stylesheet" />
 </head>
 <body class="d-flex flex-column min-vh-100">
 
@@ -77,6 +77,14 @@
                     <img src="assets/shiva_portrait.jpg" alt="Shiva Cheruvu" class="rounded-4 shadow" style="width: 130px; height: 160px; object-fit: cover; object-position: 50% 20%; border: 2px solid var(--border-glass);" />
                 </div>
             </div>
+            <div class="mt-4">
+                <ul class="cert-row list-unstyled mb-0 justify-center" aria-label="Certifications">
+                    <li class="cert-badge cert-databricks" title="Databricks Certified Professional Data Engineer"><span class="cert-icon" aria-hidden="true"><i class="bi bi-patch-check-fill"></i></span><span><span class="cert-vendor">Databricks</span><span class="cert-title">Certified Professional Data Engineer</span></span></li>
+                    <li class="cert-badge cert-gcp" title="Google Cloud Professional Data Engineer"><span class="cert-icon" aria-hidden="true"><i class="bi bi-patch-check-fill"></i></span><span><span class="cert-vendor">Google Cloud</span><span class="cert-title">Professional Data Engineer</span></span></li>
+                    <li class="cert-badge cert-aws" title="AWS Certified Cloud Practitioner"><span class="cert-icon" aria-hidden="true"><i class="bi bi-patch-check-fill"></i></span><span><span class="cert-vendor">AWS</span><span class="cert-title">Certified Cloud Practitioner</span></span></li>
+                    <li class="cert-badge cert-okta" title="Okta Certified Professional"><span class="cert-icon" aria-hidden="true"><i class="bi bi-patch-check-fill"></i></span><span><span class="cert-vendor">Okta</span><span class="cert-title">Certified Professional</span></span></li>
+                </ul>
+            </div>
         </div>
     </header>
 
@@ -128,15 +136,15 @@
                         <div class="mb-3 p-3 rounded-3" style="background: var(--bg-surface); border: 1px solid var(--border-color);">
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <span class="fw-bold small">Databricks Certified Professional Data Engineer</span>
-                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 small">In Progress</span>
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 small">Certified</span>
                             </div>
                             <div class="small text-muted">Advanced PySpark, Delta Lake optimizations, Unity Catalog governance, and production streaming pipelines.</div>
                         </div>
 
                         <div class="mb-3 p-3 rounded-3" style="background: var(--bg-surface); border: 1px solid var(--border-color);">
                             <div class="d-flex align-items-center justify-content-between mb-1">
-                                <span class="fw-bold small">GCP Certified Professional Data Engineer</span>
-                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 small">In Progress</span>
+                                <span class="fw-bold small">Google Cloud Professional Data Engineer</span>
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 small">Certified</span>
                             </div>
                             <div class="small text-muted">BigQuery optimization, Cloud Storage data lakes, Pub/Sub event ingestion, and IAM security.</div>
                         </div>
@@ -245,6 +253,9 @@
                         <a href="mailto:shivacheruvu6@gmail.com" class="footer-link" aria-label="Email"><i class="bi bi-envelope-fill"></i></a>
                     </div>
                 </div>
+            </div>
+            <div class="footer-certs mt-3 pt-3 border-top border-secondary border-opacity-10" aria-label="Certifications">
+                <span class="fw-bold">Certified:</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Databricks Certified Professional Data Engineer</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Google Cloud Professional Data Engineer</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>AWS Certified Cloud Practitioner</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Okta Certified Professional</span>
             </div>
         </div>
     </footer>
