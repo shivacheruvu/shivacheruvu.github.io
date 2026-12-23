@@ -1,0 +1,122 @@
+[
+ {
+  "hour": 0,
+  "trips": 144964,
+  "avg_fare": 25.1
+ },
+ {
+  "hour": 1,
+  "trips": 96902,
+  "avg_fare": 23.82
+ },
+ {
+  "hour": 2,
+  "trips": 65941,
+  "avg_fare": 23.54
+ },
+ {
+  "hour": 3,
+  "trips": 46019,
+  "avg_fare": 25.21
+ },
+ {
+  "hour": 4,
+  "trips": 36502,
+  "avg_fare": 28.15
+ },
+ {
+  "hour": 5,
+  "trips": 38741,
+  "avg_fare": 28.21
+ },
+ {
+  "hour": 6,
+  "trips": 73285,
+  "avg_fare": 25.41
+ },
+ {
+  "hour": 7,
+  "trips": 134023,
+  "avg_fare": 23.39
+ },
+ {
+  "hour": 8,
+  "trips": 171220,
+  "avg_fare": 22.44
+ },
+ {
+  "hour": 9,
+  "trips": 175784,
+  "avg_fare": 21.22
+ },
+ {
+  "hour": 10,
+  "trips": 176917,
+  "avg_fare": 21.0
+ },
+ {
+  "hour": 11,
+  "trips": 187385,
+  "avg_fare": 21.77
+ },
+ {
+  "hour": 12,
+  "trips": 199179,
+  "avg_fare": 22.16
+ },
+ {
+  "hour": 13,
+  "trips": 205829,
+  "avg_fare": 22.62
+ },
+ {
+  "hour": 14,
+  "trips": 227650,
+  "avg_fare": 24.1
+ },
+ {
+  "hour": 15,
+  "trips": 240928,
+  "avg_fare": 23.98
+ },
+ {
+  "hour": 16,
+  "trips": 250152,
+  "avg_fare": 23.71
+ },
+ {
+  "hour": 17,
+  "trips": 283721,
+  "avg_fare": 22.58
+ },
+ {
+  "hour": 18,
+  "trips": 306276,
+  "avg_fare": 21.48
+ },
+ {
+  "hour": 19,
+  "trips": 283718,
+  "avg_fare": 21.49
+ },
+ {
+  "hour": 20,
+  "trips": 267611,
+  "avg_fare": 22.36
+ },
+ {
+  "hour": 21,
+  "trips": 272724,
+  "avg_fare": 23.26
+ },
+ {
+  "hour": 22,
+  "trips": 252574,
+  "avg_fare": 24.11
+ },
+ {
+  "hour": 23,
+  "trips": 211515,
+  "avg_fare": 25.38
+ }
+]

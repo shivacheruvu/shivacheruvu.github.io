@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="A local PySpark and Delta Lake medallion pipeline over one month of public NYC taxi trips, with four gold tables charted." />
+    <meta name="author" content="Shiva Preetham Chinthalacheruvu" />
+    <title>NYC Taxi Medallion Mini-Lakehouse | Shiva Cheruvu</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../assets/favicon.ico" />
+    
+    <!-- Google Fonts & Bootstrap Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    
+    <!-- Core Bootstrap & Custom Design System -->
+    <link href="../css/styles.css?v=certs" rel="stylesheet" />
+    <link href="../css/custom.css?v=certs" rel="stylesheet" />
+    <style>
+        .chart-box { position: relative; height: 260px; }
+        .chart-box.tall { height: 440px; }
+        .chart-box.short { height: 170px; }
+        .layer-box { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; height: 100%; }
+        .data-table { width: 100%; font-size: .85rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+        .data-table th, .data-table td { padding: .3rem .5rem; border-bottom: 1px solid var(--border-color); }
+        .data-table .num { text-align: right; }
+        details summary { cursor: pointer; font-size: .85rem; color: var(--accent-text); font-weight: 600; }
+        .card-modern:hover { transform: none; }
+        .text-muted { color: var(--text-muted) !important; }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Modern Sticky Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-modern py-3">
+        <div class="container px-4 px-lg-5">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="../index.html">
+                <span class="status-dot"></span>
+                <span class="navbar-brand-name">Shiva Cheruvu</span>
+            </a>
+            
+            <div class="d-flex align-items-center gap-2 d-lg-none">
+                <button class="theme-toggle-btn" id="themeToggleBtnMobile" aria-label="Toggle theme">
+                    <i class="bi bi-moon-stars-fill text-primary"></i>
+                </button>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-2 text-main"></i>
+                </button>
+            </div>
+            
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-1">
+                    <li class="nav-item"><a class="nav-link nav-link-modern" href="../index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-modern" href="../about.html">About & AI</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-modern" href="../resume.html">Resume</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-modern active" href="../projects.html">Projects</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-modern" href="../contact.html">Contact</a></li>
+                    
+                    <li class="nav-item ms-lg-3 mt-2 mt-lg-0 d-none d-lg-block">
+                        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle theme">
+                            <i class="bi bi-moon-stars-fill text-primary"></i>
+                        </button>
+                    </li>
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                        <a class="btn btn-sm btn-gemini px-3 py-2" href="../assets/Shiva_Chinthalacheruvu_Resume.pdf?v=2026-11b" download="Shiva_Chinthalacheruvu_Resume.pdf">
+                            <i class="bi bi-download"></i> Resume PDF
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="py-5" style="background: var(--bg-surface); border-bottom: 1px solid var(--border-color);">
+        <div class="container px-4 px-lg-5">
+            <a href="../projects.html" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left"></i> All projects</a>
+            <h1 class="display-6 fw-bold mt-3 mb-3">NYC Taxi Medallion Mini-Lakehouse</h1>
+            <p class="text-muted lead mb-4" style="max-width: 760px;">
+                One month of public NYC Yellow Taxi trips, cleaned and summarized with PySpark and Delta Lake on a single machine.
+            </p>
+            <a href="https://github.com/shivacheruvu/shivacheruvu.github.io/tree/main/pipelines/nyc-taxi-medallion" target="_blank" rel="noopener" class="btn btn-sm btn-gemini"><i class="bi bi-github"></i> View the code</a>
+        </div>
+    </header>
+
+    <main class="py-5" style="background: var(--bg-body);">
+        <div class="container px-4 px-lg-5">
+            <div id="loadError" class="card-modern p-4 mb-4" role="alert" hidden>The chart data couldn't be loaded. Refresh the page to try again.</div>
+
+            <section class="card-modern p-4 p-md-5 mb-4" aria-labelledby="glance">
+                <h2 class="h5 fw-bold mb-1" id="glance">Pipeline at a glance</h2>
+                <p class="small text-muted mb-3">Yellow Taxi trips for <span id="month">&hellip;</span></p>
+                <div class="row g-3">
+                    <div class="col-md-4"><div class="layer-box"><div class="small fw-bold text-muted">Bronze</div><div class="h3 fw-bold mb-1" id="bronzeRows">&hellip;</div><div class="small text-muted">raw rows, with file name and load time added</div></div></div>
+                    <div class="col-md-4"><div class="layer-box"><div class="small fw-bold text-muted">Silver</div><div class="h3 fw-bold mb-1" id="silverRows">&hellip;</div><div class="small text-muted">clean, typed trips with zone names</div></div></div>
+                    <div class="col-md-4"><div class="layer-box"><div class="small fw-bold text-muted">Gold</div><div class="h3 fw-bold mb-1" id="goldRows">&hellip;</div><div class="small text-muted">summary rows across four tables</div></div></div>
+                </div>
+                <details class="mt-3"><summary><span id="droppedRows">&hellip;</span> rows dropped by silver, and why</summary><div class="table-responsive mt-2" id="dropTable"></div></details>
+            </section>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card-modern p-4 h-100">
+                        <h2 class="h5 fw-bold mb-1">Trips and average fare by hour</h2>
+                        <p class="small text-muted mb-3">Hour of pickup, 0 to 23</p>
+                        <div class="small fw-bold text-muted mt-3 mb-1">Trips</div>
+                        <div class="chart-box short"><canvas id="hourTrips" role="img" aria-label="Bar chart of trips by pickup hour"></canvas></div>
+                        <div class="small fw-bold text-muted mt-3 mb-1">Average fare</div>
+                        <div class="chart-box short"><canvas id="hourFare" role="img" aria-label="Line chart of average fare by pickup hour"></canvas></div>
+                        <details class="mt-3"><summary>Show the data</summary><div class="table-responsive mt-2" id="hourTable"></div></details>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card-modern p-4 h-100">
+                        <h2 class="h5 fw-bold mb-1">Trips by day of month</h2>
+                        <p class="small text-muted mb-3">Date of pickup</p>
+                        
+                        <div class="chart-box "><canvas id="dayTrips" role="img" aria-label="Bar chart of trips by day of month"></canvas></div>
+                        <details class="mt-3"><summary>Show the data</summary><div class="table-responsive mt-2" id="dayTable"></div></details>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card-modern p-4 h-100">
+                        <h2 class="h5 fw-bold mb-1">Top 15 pickup zones</h2>
+                        <p class="small text-muted mb-3">Trips starting in each taxi zone</p>
+                        
+                        <div class="chart-box tall"><canvas id="zoneTrips" role="img" aria-label="Bar chart of the 15 busiest pickup zones"></canvas></div>
+                        <details class="mt-3"><summary>Show the data</summary><div class="table-responsive mt-2" id="zoneTable"></div></details>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card-modern p-4 h-100">
+                        <h2 class="h5 fw-bold mb-1">Average tip by payment type</h2>
+                        <p class="small text-muted mb-3">Total tips as a share of total fares. Cash tips aren't included in the TLC data.</p>
+                        
+                        <div class="chart-box "><canvas id="tipPct" role="img" aria-label="Bar chart of tip percentage by payment type"></canvas></div>
+                        <details class="mt-3"><summary>Show the data</summary><div class="table-responsive mt-2" id="tipTable"></div></details>
+                    </div>
+                </div>
+            </div>
+
+            <p class="small text-muted mt-4 mb-0">Source: <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page" target="_blank" rel="noopener">TLC Trip Record Data</a>, NYC Taxi and Limousine Commission.</p>
+        </div>
+    </main>
+
+    <!-- Modern Footer -->
+    <footer class="footer-modern mt-auto">
+        <div class="container px-4 px-lg-5">
+            <div class="row align-items-center justify-content-between gy-3">
+                <div class="col-md-6 text-center text-md-start">
+                    <div class="fw-bold text-main mb-1">Shiva Preetham Chinthalacheruvu</div>
+                    <div class="small text-muted">&copy; 2026 AI Frontier Portfolio. Built with Antigravity IDE & Google Gemini.</div>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <div class="d-flex justify-content-center justify-content-md-end gap-3 fs-5">
+                        <a href="https://github.com/shivacheruvu" class="footer-link" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+                        <a href="https://www.linkedin.com/in/shivacheruvu/" class="footer-link" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        <a href="https://dot.cards/shivacheruvu" class="footer-link" target="_blank" rel="noopener" aria-label="Dot Profile"><i class="bi bi-person-badge"></i></a>
+                        <a href="mailto:shivacheruvu6@gmail.com" class="footer-link" aria-label="Email"><i class="bi bi-envelope-fill"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-certs mt-3 pt-3 border-top border-secondary border-opacity-10" aria-label="Certifications">
+                <span class="fw-bold">Certified:</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Databricks Certified Professional Data Engineer</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Google Cloud Professional Data Engineer</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>AWS Certified Cloud Practitioner</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Okta Certified Professional</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS & Custom Script -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/scripts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.js" integrity="sha384-4W8gMhOYqk0FPg9sAMkb3g/P2fXtzbUyDUUgMlA1EEig8z/U/13EYUjErc1H382b" crossorigin="anonymous"></script>
+    <script src="../js/nyc-taxi.js"></script>
+
+</body>
+</html>

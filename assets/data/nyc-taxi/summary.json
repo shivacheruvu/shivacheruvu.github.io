@@ -1,0 +1,20 @@
+{
+ "month": "2026-10",
+ "bronze_rows": 4366094,
+ "silver_rows": 4349560,
+ "dropped_rows": 16534,
+ "gold_rows": {
+  "trips_by_hour": 24,
+  "trips_by_day": 31,
+  "top_pickup_zones": 15,
+  "tips_by_payment_type": 6
+ },
+ "drop_reasons": {
+  "Missing pickup or dropoff time": 0,
+  "Negative fare": 15804,
+  "Negative distance": 0,
+  "Pickup outside the chosen month": 35,
+  "Dropoff before pickup": 0,
+  "Trip longer than 6 hours": 695
+ }
+}

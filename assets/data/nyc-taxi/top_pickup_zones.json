@@ -1,0 +1,92 @@
+[
+ {
+  "pickup_zone_id": 237,
+  "pickup_zone": "Upper East Side South",
+  "pickup_borough": "Manhattan",
+  "trips": 202313
+ },
+ {
+  "pickup_zone_id": 236,
+  "pickup_zone": "Upper East Side North",
+  "pickup_borough": "Manhattan",
+  "trips": 180851
+ },
+ {
+  "pickup_zone_id": 161,
+  "pickup_zone": "Midtown Center",
+  "pickup_borough": "Manhattan",
+  "trips": 171327
+ },
+ {
+  "pickup_zone_id": 132,
+  "pickup_zone": "JFK Airport",
+  "pickup_borough": "Queens",
+  "trips": 150393
+ },
+ {
+  "pickup_zone_id": 142,
+  "pickup_zone": "Lincoln Square East",
+  "pickup_borough": "Manhattan",
+  "trips": 135213
+ },
+ {
+  "pickup_zone_id": 162,
+  "pickup_zone": "Midtown East",
+  "pickup_borough": "Manhattan",
+  "trips": 127579
+ },
+ {
+  "pickup_zone_id": 79,
+  "pickup_zone": "East Village",
+  "pickup_borough": "Manhattan",
+  "trips": 121736
+ },
+ {
+  "pickup_zone_id": 186,
+  "pickup_zone": "Penn Station/Madison Sq West",
+  "pickup_borough": "Manhattan",
+  "trips": 121036
+ },
+ {
+  "pickup_zone_id": 138,
+  "pickup_zone": "LaGuardia Airport",
+  "pickup_borough": "Queens",
+  "trips": 115837
+ },
+ {
+  "pickup_zone_id": 230,
+  "pickup_zone": "Times Sq/Theatre District",
+  "pickup_borough": "Manhattan",
+  "trips": 115273
+ },
+ {
+  "pickup_zone_id": 239,
+  "pickup_zone": "Upper West Side South",
+  "pickup_borough": "Manhattan",
+  "trips": 113622
+ },
+ {
+  "pickup_zone_id": 68,
+  "pickup_zone": "East Chelsea",
+  "pickup_borough": "Manhattan",
+  "trips": 111502
+ },
+ {
+  "pickup_zone_id": 234,
+  "pickup_zone": "Union Sq",
+  "pickup_borough": "Manhattan",
+  "trips": 111496
+ },
+ {
+  "pickup_zone_id": 170,
+  "pickup_zone": "Murray Hill",
+  "pickup_borough": "Manhattan",
+  "trips": 110345
+ },
+ {
+  "pickup_zone_id": 163,
+  "pickup_zone": "Midtown North",
+  "pickup_borough": "Manhattan",
+  "trips": 108697
+ }
+]

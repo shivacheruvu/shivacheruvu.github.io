@@ -1,0 +1,11 @@
+data/
+lakehouse/
+bronze/
+silver/
+gold/
+_delta_log/
+spark-warehouse/
+metastore_db/
+derby.log
+__pycache__/
+.venv/
