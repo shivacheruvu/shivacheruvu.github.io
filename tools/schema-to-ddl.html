@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <!-- Same-origin files only: the browser blocks any request to another site. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="Turn a CSV into BigQuery and Delta Lake DDL, a PySpark schema and Lakeflow data quality expectations, entirely in your browser." />
+    <meta name="author" content="Shiva Preetham Chinthalacheruvu" />
+    <title>Schema-to-DDL Studio | Shiva Cheruvu</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../assets/favicon.ico" />
+
+    <!-- Core Bootstrap & Custom Design System -->
+    <link href="../css/styles.css?v=certs" rel="stylesheet" />
+    <link href="../css/custom.css?v=certs" rel="stylesheet" />
+    <link href="../assets/css/schema-to-ddl.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Modern Sticky Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-modern py-3">
+        <div class="container px-4 px-lg-5">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="../index.html">
+                <span class="status-dot"></span>
+                <span class="navbar-brand-name">Shiva Cheruvu</span>
+            </a>
+            
+            <div class="d-flex align-items-center gap-2 d-lg-none">
+                <button class="theme-toggle-btn" id="themeToggleBtnMobile" aria-label="Toggle theme">
+                    <i class="bi bi-moon-stars-fill text-primary"></i>
+                </button>
+                <button class="navbar-toggler border-0 shadow-none" type="button" id="menuBtn" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-2 text-main"></i>
+                </button>
+            </div>
+            
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-1">
+                    <li class="nav-item"><a class="nav-link nav-link-modern" href="../index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-modern" href="../about.html">About & AI</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-modern" href="../resume.html">Resume</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-modern active" href="../projects.html">Projects</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-modern" href="../contact.html">Contact</a></li>
+                    
+                    <li class="nav-item ms-lg-3 mt-2 mt-lg-0 d-none d-lg-block">
+                        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle theme">
+                            <i class="bi bi-moon-stars-fill text-primary"></i>
+                        </button>
+                    </li>
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                        <a class="btn btn-sm btn-gemini px-3 py-2" href="../assets/Shiva_Chinthalacheruvu_Resume.pdf?v=2026-11b" download="Shiva_Chinthalacheruvu_Resume.pdf">
+                            <i class="bi bi-download"></i> Resume PDF
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="py-5" style="background: var(--bg-surface); border-bottom: 1px solid var(--border-color);">
+        <div class="container px-4 px-lg-5">
+            <a href="../projects.html" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left"></i> All projects</a>
+            <h1 class="display-6 fw-bold mt-3 mb-3">Schema-to-DDL Studio</h1>
+            <p class="text-muted lead mb-0" style="max-width: 760px;">
+                Drop in a CSV and get BigQuery and Delta Lake DDL, a PySpark schema and Lakeflow data quality expectations.
+                It all runs in your browser, so your data never leaves this page.
+            </p>
+        </div>
+    </header>
+
+    <main class="py-5" style="background: var(--bg-body);">
+        <div class="container px-4 px-lg-5">
+
+            <section class="card-modern p-4 p-md-5 mb-4" aria-label="CSV input">
+                <label class="field-label" for="csvInput">Paste CSV text or drop a .csv file</label>
+                <div class="drop-zone mb-2" id="dropZone">
+                    <textarea class="field" id="csvInput" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="inputHelp" placeholder="Order ID,Customer Email,Amount"></textarea>
+                </div>
+                <p class="small text-muted mb-3" id="inputHelp">The first line should hold the column names. Files can be up to 5 MB, and only the first 1,000 rows are read.</p>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <button type="button" class="btn btn-sm btn-gemini" id="sampleBtn">Load sample</button>
+                    <button type="button" class="btn btn-sm btn-secondary-modern" id="fileBtn">Choose a file</button>
+                    <button type="button" class="btn btn-sm btn-secondary-modern" id="clearBtn">Clear</button>
+                    <input type="file" id="fileInput" accept=".csv,text/csv" hidden />
+                </div>
+                <label class="field-label" for="tableName">Table name</label>
+                <input class="field field-name" id="tableName" type="text" value="my_table" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="tableHelp" />
+                <p class="small text-muted mt-2 mb-3" id="tableHelp">Add a dataset or schema with a dot, like <code>sales.orders</code>.</p>
+                <p class="status mb-0" id="status" role="status"></p>
+            </section>
+
+            <div id="results" hidden>
+                <section class="mb-4" aria-label="Generated code">
+                    <div class="code-window">
+                    <div class="tab-row" role="tablist" aria-label="Output format">
+                        <button type="button" role="tab" id="tab-bigquery" aria-controls="panel-bigquery" aria-selected="true">BigQuery</button>
+                        <button type="button" role="tab" id="tab-delta" aria-controls="panel-delta" aria-selected="false" tabindex="-1">Delta Lake</button>
+                        <button type="button" role="tab" id="tab-pyspark" aria-controls="panel-pyspark" aria-selected="false" tabindex="-1">PySpark</button>
+                        <button type="button" role="tab" id="tab-lakeflow" aria-controls="panel-lakeflow" aria-selected="false" tabindex="-1">Lakeflow</button>
+                    </div>
+                    <div role="tabpanel" id="panel-bigquery" aria-labelledby="tab-bigquery">
+                        <div class="code-header">
+                            <span>CREATE TABLE statement</span>
+                            <button type="button" class="copy-btn" data-copy="code-bigquery" aria-live="polite">Copy</button>
+                        </div>
+                        <pre class="code-content" tabindex="0" aria-label="BigQuery code"><code id="code-bigquery"></code></pre>
+                    </div>
+                    <div role="tabpanel" id="panel-delta" aria-labelledby="tab-delta" hidden>
+                        <div class="code-header">
+                            <span>CREATE TABLE statement for Databricks</span>
+                            <button type="button" class="copy-btn" data-copy="code-delta" aria-live="polite">Copy</button>
+                        </div>
+                        <pre class="code-content" tabindex="0" aria-label="Delta Lake code"><code id="code-delta"></code></pre>
+                    </div>
+                    <div role="tabpanel" id="panel-pyspark" aria-labelledby="tab-pyspark" hidden>
+                        <div class="code-header">
+                            <span>StructType schema</span>
+                            <button type="button" class="copy-btn" data-copy="code-pyspark" aria-live="polite">Copy</button>
+                        </div>
+                        <pre class="code-content" tabindex="0" aria-label="PySpark code"><code id="code-pyspark"></code></pre>
+                    </div>
+                    <div role="tabpanel" id="panel-lakeflow" aria-labelledby="tab-lakeflow" hidden>
+                        <div class="code-header">
+                            <span>Data quality expectations in Python</span>
+                            <button type="button" class="copy-btn" data-copy="code-lakeflow" aria-live="polite">Copy</button>
+                        </div>
+                        <pre class="code-content" tabindex="0" aria-label="Lakeflow code"><code id="code-lakeflow"></code></pre>
+                    </div>
+                    </div>
+                </section>
+
+                <section class="card-modern p-4 mb-4" aria-labelledby="profileTitle">
+                    <h2 class="h5 fw-bold mb-1" id="profileTitle">Column profile</h2>
+                    <p class="small text-muted mb-3">Types are shown as BigQuery / Delta Lake where the two differ.</p>
+                    <div class="table-responsive" tabindex="0" role="region" aria-labelledby="profileTitle">
+                        <table class="profile-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Column</th>
+                                    <th scope="col">Inferred type</th>
+                                    <th scope="col" class="num">Null %</th>
+                                    <th scope="col" class="num">Distinct</th>
+                                    <th scope="col">Min</th>
+                                    <th scope="col">Max</th>
+                                    <th scope="col">Sample value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="profileBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <section class="card-modern p-4 p-md-5" aria-labelledby="rulesTitle">
+                <h2 class="h5 fw-bold mb-3" id="rulesTitle">How types are picked</h2>
+                <ul class="small mb-0 ps-3">
+                    <li class="mb-2">Each column gets the first type that fits every value, in this order: boolean, integer, decimal, double, date, timestamp, string.</li>
+                    <li class="mb-2">Empty values count as null.</li>
+                    <li class="mb-2">Only <code>true</code> and <code>false</code> count as booleans. A column of 0s and 1s is an integer.</li>
+                    <li class="mb-2">Numbers with leading zeros, like zip codes, stay strings so the zeros aren't lost.</li>
+                    <li class="mb-2">Decimals have up to 4 decimal places and get at least 18 digits, so later rows can be larger than the sample.</li>
+                    <li>Types and checks come from the sample only. Review them before you use them on a full dataset.</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modern Footer -->
+    <footer class="footer-modern mt-auto">
+        <div class="container px-4 px-lg-5">
+            <div class="row align-items-center justify-content-between gy-3">
+                <div class="col-md-6 text-center text-md-start">
+                    <div class="fw-bold text-main mb-1">Shiva Preetham Chinthalacheruvu</div>
+                    <div class="small text-muted">&copy; 2026 AI Frontier Portfolio.</div>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <div class="d-flex justify-content-center justify-content-md-end gap-3 fs-5">
+                        <a href="https://github.com/shivacheruvu" class="footer-link" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+                        <a href="https://www.linkedin.com/in/shivacheruvu/" class="footer-link" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        <a href="https://dot.cards/shivacheruvu" class="footer-link" target="_blank" rel="noopener" aria-label="Dot Profile"><i class="bi bi-person-badge"></i></a>
+                        <a href="mailto:shivacheruvu6@gmail.com" class="footer-link" aria-label="Email"><i class="bi bi-envelope-fill"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-certs mt-3 pt-3 border-top border-secondary border-opacity-10" aria-label="Certifications">
+                <span class="fw-bold">Certified:</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Databricks Certified Professional Data Engineer</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Google Cloud Professional Data Engineer</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>AWS Certified Cloud Practitioner</span> <span class="cert-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Okta Certified Professional</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/scripts.js"></script>
+    <script src="../assets/js/schema-to-ddl.js"></script>
+
+</body>
+</html>

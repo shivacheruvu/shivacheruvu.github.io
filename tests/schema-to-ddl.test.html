@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Tests: Schema-to-DDL Studio</title>
+    <style>
+        body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; color: #002244; }
+        li { margin: .25rem 0; }
+        .pass { color: #3f7a16; }
+        .fail { color: #b42318; font-weight: 700; }
+        pre { white-space: pre-wrap; font-weight: 400; }
+    </style>
+</head>
+<body>
+    <h1>Schema-to-DDL Studio tests</h1>
+    <p id="summary">Running&hellip;</p>
+    <ol id="list"></ol>
+
+    <!-- Serve the repo (python3 -m http.server 8000), then open /tests/schema-to-ddl.test.html -->
+    <script src="../assets/js/schema-to-ddl.js"></script>
+    <script>
+        const S = window.SchemaToDdl;
+        const tests = [];
+        const test = (name, fn) => tests.push([name, fn]);
+        const eq = (actual, expected) => {
+            const [a, e] = [JSON.stringify(actual), JSON.stringify(expected)];
+            if (a !== e) throw new Error(`expected ${e}\n     got ${a}`);
+        };
+        const has = (text, part) => { if (!text.includes(part)) throw new Error(`missing: ${part}\nin:\n${text}`); };
+        const lacks = (text, part) => { if (text.includes(part)) throw new Error(`should not contain: ${part}\nin:\n${text}`); };
+        const kind = (...values) => S.inferType(values).kind;
+        const run = (csv, table = 't') => S.analyze(csv, table);
+
+        // ---- Type inference ----
+        test('BOOL: true and false in any case', () => eq(kind('true', 'FALSE', 'True'), 'BOOL'));
+        test('BOOL: 0 and 1 are integers', () => eq(kind('0', '1'), 'INT'));
+        test('BOOL: yes and no are strings', () => eq(kind('yes', 'no'), 'STRING'));
+        test('INT: signs and zero', () => eq(kind('0', '-12', '+7'), 'INT'));
+        test('INT: the full 64-bit range', () => eq(kind('9223372036854775807', '-9223372036854775808'), 'INT'));
+        test('INT: one past 64 bits becomes DECIMAL', () => eq(S.inferType(['9223372036854775808']), { kind: 'DECIMAL', precision: 19, scale: 0 }));
+        test('INT: a 40-digit ID stays a string', () => eq(kind('1234567890123456789012345678901234567890'), 'STRING'));
+        test('INT: leading zeros stay strings', () => eq(kind('02134', '75068'), 'STRING'));
+        test('DECIMAL: up to 4 places', () => eq(S.inferType(['1.5', '20', '-3.1234']), { kind: 'DECIMAL', precision: 18, scale: 4 }));
+        test('DECIMAL: precision grows for long numbers', () => eq(S.inferType(['12345678901234567890.25']), { kind: 'DECIMAL', precision: 22, scale: 2 }));
+        test('DOUBLE: 5 places', () => eq(kind('1.5', '3.14159'), 'DOUBLE'));
+        test('DOUBLE: exponents', () => eq(kind('1e5', '2.5E-3'), 'DOUBLE'));
+        test('DATE: ISO dates, including a leap day', () => eq(kind('2026-01-31', '2024-02-29'), 'DATE'));
+        test('DATE: impossible dates are strings', () => { eq(kind('2026-02-29'), 'STRING'); eq(kind('2026-13-01'), 'STRING'); });
+        test('DATE: US-style dates are strings', () => eq(kind('01/31/2026'), 'STRING'));
+        test('TIMESTAMP: ISO 8601 forms', () => eq(kind('2026-01-31T10:20:30Z', '2026-01-31 10:20', '2026-01-31T10:20:30.123456-06:00'), 'TIMESTAMP'));
+        test('TIMESTAMP: dates mixed in', () => eq(kind('2026-01-31', '2026-01-31T10:20:30Z'), 'TIMESTAMP'));
+        test('TIMESTAMP: impossible times are strings', () => eq(kind('2026-01-31T25:00:00Z'), 'STRING'));
+        test('STRING: mixed values', () => eq(kind('1', 'two', '2026-01-01'), 'STRING'));
+
+        // ---- Nulls ----
+        test('Nulls: ignored when picking a type', () => {
+            const c = run('a,b\n1,x\n,x\n3,x\n4,x').columns[0];
+            eq([c.type.kind, c.nulls, c.nullPct, c.distinct], ['INT', 1, 25, 3]);
+        });
+        test('Nulls: quoted empty and blank values count', () => eq(run('a,b\n"",1\n  ,2').columns[0].nullPct, 100));
+        test('Nulls: an all-empty column is STRING with no min or max', () => {
+            const c = run('a,b\n1,\n2,').columns[1];
+            eq([c.type.kind, c.nullPct, c.distinct, c.min, c.max, c.sample], ['STRING', 100, 0, null, null, null]);
+        });
+        test('Nulls: short rows count as null', () => {
+            const { parsed, columns } = run('a,b\n1\n2,3');
+            eq([parsed.unevenRows, columns[1].nulls], [1, 1]);
+        });
+        test('Nulls: only columns with none get a not-null check', () => {
+            const code = run('a,b\n1,\n2,3').outputs.lakeflow;
+            has(code, '@dlt.expect_or_drop("a_not_null", "`a` IS NOT NULL")');
+            lacks(code, 'b_not_null');
+            has(code, '@dlt.expect("b_in_range", "`b` IS NULL OR `b` BETWEEN 3 AND 3")');
+        });
+        test('Nulls: a header with no rows makes no checks', () => lacks(run('a,b').outputs.lakeflow, '@dlt.expect'));
+
+        // ---- Column names ----
+        const snake = {
+            'Order ID': 'order_id', customerEmail: 'customer_email', OrderID: 'order_id', HTTPStatusCode: 'http_status_code',
+            'Amount (USD)': 'amount_usd', '  Ship-Date  ': 'ship_date', 'Año': 'ano', '2026 Sales': 'col_2026_sales', already_snake: 'already_snake',
+        };
+        for (const [from, to] of Object.entries(snake)) test(`Names: "${from}" -> ${to}`, () => eq(S.toSnakeCase(from), to));
+        test('Names: duplicates become unique', () => eq(S.cleanNames(['ID', 'id', 'id_2', 'Id']), ['id', 'id_2', 'id_2_2', 'id_3']));
+        test('Names: blank and symbol-only headers are named by position', () => eq(S.cleanNames(['a', '', '%']), ['a', 'column_2', 'column_3']));
+
+        // ---- CSV parsing ----
+        test('CSV: quoted comma, empty column and mixed-case headers', () => {
+            const { parsed, columns } = run('Customer Name,Notes,Total Amount\n"Doe, Jane",,12.50\n"Lee, Sam",,8.00\n');
+            eq(parsed.rows[0], ['Doe, Jane', '', '12.50']);
+            eq(columns.map((c) => c.name), ['customer_name', 'notes', 'total_amount']);
+            eq(columns.map((c) => c.type.kind), ['STRING', 'STRING', 'DECIMAL']);
+            eq(columns[1].nullPct, 100);
+        });
+        test('CSV: escaped quotes and newlines inside quotes', () => eq(S.parseCsv('a,b\r\n"say ""hi""","two\nlines"\r\n').rows, [['say "hi"', 'two\nlines']]));
+        test('CSV: byte order mark and blank lines', () => {
+            const p = S.parseCsv('\ufeffa,b\n1,2\n\n3,4\n\n');
+            eq([p.header, p.rows.length], [['a', 'b'], 2]);
+        });
+        test('CSV: an unclosed quote is reported', () => eq(S.parseCsv('a\n"oops').unclosedQuote, true));
+        test('CSV: stops at 1,000 rows', () => {
+            const rows = (n) => 'a\n' + Array.from({ length: n }, (_, i) => i).join('\n') + '\n';
+            const [exact, over] = [S.parseCsv(rows(1000)), S.parseCsv(rows(1001))];
+            eq([exact.rows.length, exact.truncated, over.rows.length, over.truncated], [1000, false, 1000, true]);
+        });
+
+        // ---- Profile ----
+        test('Profile: numbers compare as numbers', () => { const c = run('n\n9\n10\n-2').columns[0]; eq([c.min, c.max], ['-2', '10']); });
+        test('Profile: decimals compare by value', () => { const c = run('n\n2.5\n10\n-0.75').columns[0]; eq([c.min, c.max], ['-0.75', '10']); });
+        test('Profile: timestamps compare across time zones', () => {
+            const c = run('t\n2026-01-01T00:00:00Z\n2025-12-31T23:00:00-06:00').columns[0];
+            eq([c.min, c.max], ['2026-01-01T00:00:00Z', '2025-12-31T23:00:00-06:00']);
+        });
+
+        // ---- Generated code ----
+        const everyType = 'S,I,F,N,B,D,T\nx,1,1.23456,1.25,true,2026-01-01,2026-01-01T00:00:00Z';
+        test('BigQuery: exact DDL for every type', () => eq(run(everyType, 'demo').outputs.bigquery,
+            'CREATE TABLE `my_dataset.demo` (\n  `s` STRING,\n  `i` INT64,\n  `f` FLOAT64,\n  `n` NUMERIC,\n  `b` BOOL,\n  `d` DATE,\n  `t` TIMESTAMP\n);'));
+        test('Delta: exact DDL', () => eq(run('Order ID,Amount\nA1,2.50', 'sales.orders').outputs.delta,
+            "CREATE TABLE `sales`.`orders` (\n  `order_id` STRING        COMMENT 'CSV column: Order ID',\n  `amount`   DECIMAL(18,2) COMMENT 'CSV column: Amount'\n)\nUSING DELTA;"));
+        test('Delta: every type', () => eq(run(everyType).columns.map((c) => S.deltaType(c.type)),
+            ['STRING', 'BIGINT', 'DOUBLE', 'DECIMAL(18,2)', 'BOOLEAN', 'DATE', 'TIMESTAMP']));
+        test('Delta: quotes in a header are escaped in the comment', () => has(run("Buyer's \\ note\nx").outputs.delta, "COMMENT 'CSV column: Buyer\\'s \\\\ note'"));
+        test('PySpark: every type is imported and used', () => {
+            const code = run(everyType).outputs.pyspark;
+            for (const t of ['StringType', 'LongType', 'DoubleType', 'BooleanType', 'DateType', 'TimestampType']) { has(code, `    ${t},`); has(code, `${t}()`); }
+            has(code, 'StructField("n", DecimalType(18, 2), True)');
+        });
+        test('Lakeflow: email, text ID and numeric ID checks', () => {
+            const code = run('email,order_id,user_id,qty\na@example.com,ORD-1,10,5\nb@example.com,ORD-22,11,9').outputs.lakeflow;
+            has(code, "`email` RLIKE '^[^@ ]+@[^@ ]+[.][^@ ]+$'");
+            has(code, "`order_id` RLIKE '^ORD-[0-9]+$'");
+            has(code, "CAST(`user_id` AS STRING) RLIKE '^[0-9]+$'");
+            has(code, '`qty` BETWEEN 5 AND 9');
+            lacks(code, 'user_id_in_range');
+        });
+        test('Table name: symbols can\'t break out of the quotes', () => eq(S.tableParts('a`; DROP.b'), ['a_DROP', 'b']));
+
+        // ---- Bundled sample ----
+        test('Sample: 200 rows with the expected types', async () => {
+            const res = await fetch('../assets/data/sample_orders.csv');
+            const { parsed, columns } = run(await res.text(), 'sample_orders');
+            eq(parsed.rows.length, 200);
+            eq(columns.map((c) => c.type.kind), ['STRING', 'STRING', 'TIMESTAMP', 'DATE', 'DECIMAL', 'INT', 'BOOL', 'STRING']);
+            eq(columns.filter((c) => c.nulls).map((c) => c.name), ['ship_date']);
+        });
+
+        (async () => {
+            let failed = 0;
+            for (const [name, fn] of tests) {
+                const li = document.createElement('li');
+                try {
+                    await fn();
+                    li.className = 'pass';
+                    li.textContent = `Pass: ${name}`;
+                } catch (err) {
+                    failed++;
+                    li.className = 'fail';
+                    li.textContent = `Fail: ${name}`;
+                    const pre = document.createElement('pre');
+                    pre.textContent = err.message;
+                    li.append(pre);
+                }
+                document.getElementById('list').append(li);
+            }
+            const summary = document.getElementById('summary');
+            summary.className = failed ? 'fail' : 'pass';
+            summary.textContent = failed ? `${failed} of ${tests.length} tests failed` : `All ${tests.length} tests passed`;
+        })();
+    </script>
+</body>
+</html>
